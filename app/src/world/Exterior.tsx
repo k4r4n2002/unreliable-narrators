@@ -257,8 +257,8 @@ function TitlePlaque({ material }: { material: THREE.Material }) {
     return new THREE.MeshStandardMaterial({
       map: t,
       emissiveMap: t,
-      emissive: '#ffc874',
-      emissiveIntensity: 0.6,
+      emissive: '#fff0d4',
+      emissiveIntensity: 0.25,
       transparent: true,
       depthWrite: false,
       metalness: 0.35,
@@ -266,7 +266,7 @@ function TitlePlaque({ material }: { material: THREE.Material }) {
     })
   }, [])
   useFrame(() => {
-    titleMat.emissiveIntensity = lerp(0.3, 0.6, getNight())
+    titleMat.emissiveIntensity = lerp(0.12, 0.3, getNight())
   })
   const dentils = useMemo<BoxItem[]>(() => {
     const out: BoxItem[] = []

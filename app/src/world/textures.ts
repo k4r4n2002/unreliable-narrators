@@ -544,24 +544,30 @@ export interface TitleFontSpec {
   text: string
   weight: number
   style?: 'normal' | 'italic'
-  /** 'letters': every letter a little crooked. 'words': for joined-up scripts, each word tilts instead. */
+  /** 'letters': each letter a little crooked. 'words': for joined-up scripts, each word tilts instead. */
   crooked?: 'letters' | 'words'
+  /** 0 = perfectly straight, 1 = the full "unreliable" wobble. */
+  crookedness?: number
+  /** Extra space between letters, as a fraction of the font size. */
+  tracking?: number
 }
 
-/** UNRELIABLE NARRATORS in crooked gold, with the tagline beneath. */
+/** UNRELIABLE NARRATORS in engraved champagne gold, with the tagline beneath. */
 export function titleTex(font: TitleFontSpec = { css: '"Playfair Display"', text: 'UNRELIABLE NARRATORS', weight: 700 }) {
-  return memo(`title:${font.css}:${font.style ?? ''}:${font.weight}`, () => {
+  return memo(`title:${JSON.stringify(font)}`, () => {
     const W = 2048
     const H = 600
     const [c, ctx] = cnv(W, H)
     const r = rng(1207)
+    const k = font.crookedness ?? 1
+    // champagne gold: soft and even, no fiery orange
     const gold = (top: number, bottom: number) => {
       const g = ctx.createLinearGradient(0, top, 0, bottom)
-      g.addColorStop(0, '#fff3c8')
-      g.addColorStop(0.3, '#eec46a')
-      g.addColorStop(0.55, '#a9742b')
-      g.addColorStop(0.8, '#f2d389')
-      g.addColorStop(1, '#a8722a')
+      g.addColorStop(0, '#fbf3dc')
+      g.addColorStop(0.35, '#ead5a2')
+      g.addColorStop(0.62, '#c9a96c')
+      g.addColorStop(0.85, '#e8d4a4')
+      g.addColorStop(1, '#bd9b62')
       return g
     }
     const byWord = font.crooked === 'words'
@@ -578,8 +584,9 @@ export function titleTex(font: TitleFontSpec = { css: '"Playfair Display"', text
     // fit the line in width and height, including swashes that reach past the letters' boxes
     while (size > 50) {
       ctx.font = `${font.style ?? 'normal'} ${font.weight} ${size}px ${font.css}`
-      gap = byWord ? ctx.measureText(' ').width * 1.1 : size * 0.08
-      widths = pieces.map((p) => ctx.measureText(p).width)
+      const track = size * (font.tracking ?? 0.08)
+      gap = byWord ? ctx.measureText(' ').width * 1.1 : track
+      widths = pieces.map((p) => ctx.measureText(p).width + (byWord ? track * (p.length - 1) : 0))
       const first = ctx.measureText(pieces[0])
       const last = ctx.measureText(pieces[pieces.length - 1])
       overL = Math.max(0, first.actualBoundingBoxLeft) + size * 0.06
@@ -588,25 +595,25 @@ export function titleTex(font: TitleFontSpec = { css: '"Playfair Display"', text
       const all = ctx.measureText(font.text)
       ascent = all.actualBoundingBoxAscent
       descent = all.actualBoundingBoxDescent
-      if (total <= W - 200 && ascent + descent <= 300) break
+      if (total <= W - 260 && ascent + descent <= 260) break
       size -= 4
     }
-    // centre the lettering in the space above the tagline
-    const baseline = 250 + (ascent - descent) / 2
+    const track = size * (font.tracking ?? 0.08)
+    const baseline = 255 + (ascent - descent) / 2
     let x = (W - total) / 2 + overL
     pieces.forEach((piece, i) => {
       const w = widths[i]
       if (piece !== ' ') {
-        // intentionally imperfect
-        const rot = byWord
-          ? (i === 0 ? -0.035 : 0.03) + (r() - 0.5) * 0.01
-          : (r() - 0.5) * 0.08 + (i === 6 ? 0.13 : 0) + (i === 14 ? -0.1 : 0)
-        const dy = byWord ? (i === 0 ? -6 : 10) : (r() - 0.5) * 18 + (i === 9 ? 10 : 0)
+        // intentionally imperfect, as the brief says, but only just
+        const rot = k * (byWord ? (i === 0 ? -0.03 : 0.025) : (r() - 0.5) * 0.08 + (i === 6 ? 0.1 : 0) + (i === 14 ? -0.08 : 0))
+        const dy = k * (byWord ? (i === 0 ? -6 : 8) : (r() - 0.5) * 16 + (i === 9 ? 8 : 0))
         ctx.save()
         ctx.translate(x + w / 2, baseline + dy)
         ctx.rotate(rot)
-        ctx.fillStyle = 'rgba(12,7,2,0.92)'
-        ctx.fillText(piece, -w / 2 + 4, 6)
+        if (byWord && track) ctx.letterSpacing = `${track}px`
+        // a soft engraved shadow, then the gold
+        ctx.fillStyle = 'rgba(16,10,4,0.6)'
+        ctx.fillText(piece, -w / 2 + 2, 3)
         ctx.fillStyle = gold(-ascent, descent + 4)
         ctx.fillText(piece, -w / 2, 0)
         ctx.restore()
@@ -614,13 +621,13 @@ export function titleTex(font: TitleFontSpec = { css: '"Playfair Display"', text
       x += w + gap
     })
     ctx.save()
-    ctx.font = 'italic 400 92px "Playfair Display"'
+    ctx.font = 'italic 400 88px "EB Garamond", "Playfair Display"'
     ctx.textAlign = 'center'
-    ctx.translate(W / 2, 482)
-    ctx.rotate(-0.012)
-    ctx.fillStyle = 'rgba(12,7,2,0.9)'
-    ctx.fillText('two readers, two truths', 3, 4)
-    ctx.fillStyle = gold(-70, 10)
+    ctx.translate(W / 2, 478)
+    ctx.rotate(-0.006 * k)
+    ctx.fillStyle = 'rgba(16,10,4,0.55)'
+    ctx.fillText('two readers, two truths', 2, 3)
+    ctx.fillStyle = gold(-60, 10)
     ctx.fillText('two readers, two truths', 0, 0)
     ctx.restore()
     const t = tex(c)

@@ -1,0 +1,11 @@
+# Render static site. In Render: New > Blueprint, pick this repo. The app lives in app/.
+services:
+  - type: web
+    name: unreliable-narrators
+    runtime: static
+    rootDir: app
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"

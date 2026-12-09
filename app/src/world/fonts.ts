@@ -8,6 +8,7 @@ export const fontsReady: Promise<void> = (async () => {
     await Promise.race([
       Promise.all([
         document.fonts.load(`${title.style ?? 'normal'} ${title.weight} 64px ${title.css}`),
+        document.fonts.load('italic 400 64px "EB Garamond"'),
         document.fonts.load('700 64px "Playfair Display"'),
         document.fonts.load('600 64px "Playfair Display"'),
         document.fonts.load('italic 400 64px "Playfair Display"'),

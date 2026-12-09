@@ -4,19 +4,20 @@ import type { TitleFontSpec } from './textures'
  * Choices Khushi is likely to change, in one place.
  */
 
-export type TitleFont = 'pinyon' | 'berkshire' | 'cormorant' | 'fraktur' | 'uncial' | 'cinzel' | 'playfair'
+export type TitleFont = 'garamondCaps' | 'garamond' | 'garamondItalic'
 
-/** The lettering above the gate. Options are compared in shots/title-fonts.png. */
-const DEFAULT_TITLE_FONT: TitleFont = 'berkshire'
+/**
+ * The lettering above the gate. Khushi, round 2: "Garamond… clean, classy basically. And even the
+ * colours, they're off." So: Garamond, champagne gold, only the faintest crookedness.
+ */
+const DEFAULT_TITLE_FONT: TitleFont = 'garamondCaps'
+
+const GARAMOND = '"EB Garamond"'
 
 export const TITLE_FONTS: Record<TitleFont, TitleFontSpec & { label: string }> = {
-  pinyon: { css: '"Pinyon Script"', text: 'Unreliable Narrators', weight: 400, crooked: 'words', label: 'Calligraphy, like an engraved invitation' },
-  berkshire: { css: '"Berkshire Swash"', text: 'Unreliable Narrators', weight: 400, crooked: 'words', label: 'Storybook swash, like a fairy-tale cover' },
-  cormorant: { css: '"Cormorant Garamond"', text: 'Unreliable Narrators', weight: 700, style: 'italic', crooked: 'words', label: 'Literary italic, like a classic novel' },
-  fraktur: { css: '"UnifrakturMaguntia"', text: 'Unreliable Narrators', weight: 400, label: 'Gothic blackletter, old and dramatic' },
-  uncial: { css: '"Uncial Antiqua"', text: 'Unreliable Narrators', weight: 400, label: 'Medieval storybook' },
-  cinzel: { css: '"Cinzel Decorative"', text: 'Unreliable Narrators', weight: 700, label: 'Decorative capitals (round 1)' },
-  playfair: { css: '"Playfair Display"', text: 'UNRELIABLE NARRATORS', weight: 700, label: 'Playfair capitals (the original)' },
+  garamondCaps: { css: GARAMOND, text: 'UNRELIABLE NARRATORS', weight: 500, tracking: 0.16, crookedness: 0.25, label: 'Garamond capitals, widely spaced' },
+  garamond: { css: GARAMOND, text: 'Unreliable Narrators', weight: 500, tracking: 0.03, crookedness: 0.25, crooked: 'words', label: 'Garamond' },
+  garamondItalic: { css: GARAMOND, text: 'Unreliable Narrators', weight: 500, style: 'italic', tracking: 0.02, crookedness: 0.25, crooked: 'words', label: 'Garamond italic' },
 }
 
 function pick(): TitleFont {

@@ -2,6 +2,15 @@
 
 Khushi's notes (and Karan's), what changed, and what's still open. Newest round first.
 
+## Round 2 — 9 Dec 2026 (on the five lettering options)
+
+| # | Note | Who | What changed |
+|---|---|---|---|
+| 1 | "None of these… Garamond… clean classy basically" | Khushi | Gate lettering is now **EB Garamond capitals, widely spaced**, with the tagline in Garamond italic. The crooked wobble is down to a whisper. Two other Garamond cuts (regular, italic) are in `shots/title-fonts.png` |
+| 2 | "And even the colours, they're off" | Khushi | Read as the lettering colours: the fiery orange-gold gradient, heavy shadow and glow are gone. Now soft champagne gold with a light engraved shadow and barely any glow |
+
+Open: A, B or C in `shots/title-fonts.png`? And if "the colours" meant more than the lettering, which part?
+
 ## Round 1 — 9 Dec 2026 (from WhatsApp, on the first screenshots)
 
 | # | Note | Who | What changed |
@@ -21,7 +30,6 @@ Khushi's notes (and Karan's), what changed, and what's still open. Newest round 
 
 ### Open questions for Khushi
 
-- **Gate lettering:** A, B, C, D or E? (`shots/title-fonts.png`)
 - **Armchairs:** right now Khushi's is burnt-orange leather and Karan's is deep green. Swap, or other colours?
 - **Painting:** keep *The Bookworm*, or a different painting, or a photo of the two of you painted?
 - **Characters:** how should you both look? Hair, outfits, glasses, anything.
