@@ -1,0 +1,18 @@
+import { createRoot } from 'react-dom/client'
+import '@fontsource/playfair-display/400.css'
+import '@fontsource/playfair-display/600.css'
+import '@fontsource/playfair-display/700.css'
+import '@fontsource/playfair-display/400-italic.css'
+import '@fontsource/lora/400.css'
+import '@fontsource/lora/600.css'
+import '@fontsource/lora/400-italic.css'
+import '@fontsource/pinyon-script/400.css'
+import '@fontsource/berkshire-swash/400.css'
+import '@fontsource/cormorant-garamond/700-italic.css'
+import '@fontsource/unifrakturmaguntia/400.css'
+import '@fontsource/uncial-antiqua/400.css'
+import '@fontsource/cinzel-decorative/700.css'
+import './styles.css'
+import App from './App'
+
+createRoot(document.getElementById('root')!).render(<App />)
