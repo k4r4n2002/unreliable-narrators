@@ -5,6 +5,7 @@ import { CurrentReadBook } from './CurrentReadBook'
 import { SessionBook } from './SessionBook'
 import { NoteCard } from './NoteCard'
 import { ActivityDrawer } from './ActivityDrawer'
+import { HelpCard } from './HelpCard'
 
 export function Overlays() {
   const overlay = useStore((s) => s.overlay)
@@ -12,9 +13,11 @@ export function Overlays() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // one level at a time: book → shelf → room → the door
       const s = useStore.getState()
       if (s.overlay) s.close()
       else if (s.focus) s.focusStation(null)
+      else if (s.phase === 'library') s.leave()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -32,5 +35,7 @@ export function Overlays() {
       return <NoteCard station={overlay.station} />
     case 'activity':
       return <ActivityDrawer />
+    case 'help':
+      return <HelpCard />
   }
 }

@@ -6,10 +6,10 @@ Khushi's notes (and Karan's), what changed, and what's still open. Newest round 
 
 | # | Note | Who | What changed |
 |---|---|---|---|
-| 1 | "None of these… Garamond… clean classy basically" | Khushi | Gate lettering is now **EB Garamond capitals, widely spaced**, with the tagline in Garamond italic. The crooked wobble is down to a whisper. Two other Garamond cuts (regular, italic) are in `shots/title-fonts.png` |
+| 1 | "None of these… Garamond… clean classy basically" | Khushi | Gate lettering is now **EB Garamond** (option B, picked on 10 Dec), with the tagline in Garamond italic. The crooked wobble is down to a whisper. Two other Garamond cuts (regular, italic) are in `shots/title-fonts.png` |
 | 2 | "And even the colours, they're off" | Khushi | Read as the lettering colours: the fiery orange-gold gradient, heavy shadow and glow are gone. Now soft champagne gold with a light engraved shadow and barely any glow |
 
-Open: A, B or C in `shots/title-fonts.png`? And if "the colours" meant more than the lettering, which part?
+Chosen: **B, Garamond** (Karan, 10 Dec). Still open: if "the colours" meant more than the lettering, which part?
 
 ## Round 1 — 9 Dec 2026 (from WhatsApp, on the first screenshots)
 

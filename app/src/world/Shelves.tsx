@@ -218,7 +218,7 @@ function CurrentlyReading() {
       <FaceOutBook owner="khushi" x={cx - 0.62} />
       <FaceOutBook owner="karan" x={cx + 0.62} />
       <PictureLight x={cx} y={rowY(5) - 0.08} width={1.6} />
-      <Plaque id="currentlyReading" text="Currently Reading" position={[cx, rowY(3) - 0.05, CASE.front + 0.025]} width={0.95} />
+      <Plaque id="currentlyReading" text="Currently Reading" position={[cx, rowY(3) - 0.05, CASE.front + 0.025]} width={1.05} />
     </group>
   )
 }
@@ -262,7 +262,7 @@ function SessionShelf() {
         {/* always present (intensity 0 when unlit) so lighting doesn't recompile when it changes */}
         <pointLight position={[0, 0.35, 0.15]} color="#ffb35a" intensity={session?.open ? 1.6 : 0} distance={2} decay={2} />
       </group>
-      <Plaque id="session" text="The Session" position={[cx, y - 0.05, CASE.front + 0.025]} width={0.85} />
+      <Plaque id="session" text="The Session" position={[cx, y - 0.05, CASE.front + 0.025]} width={0.95} />
     </group>
   )
 }
@@ -300,7 +300,7 @@ function DnfShelf() {
         <planeGeometry args={[0.46, 0.29]} />
       </mesh>
       <PictureLight x={cx} y={rowY(4) - 0.08} width={1.4} />
-      <Plaque id="dnf" text="The DNF Wall" position={[cx, y - 0.05, CASE.front + 0.025]} width={0.85} />
+      <Plaque id="dnf" text="The DNF Wall" position={[cx, y - 0.05, CASE.front + 0.025]} width={0.95} />
     </group>
   )
 }
@@ -331,7 +331,7 @@ function ArchiveShelf() {
         <planeGeometry args={[0.62, 0.39]} />
       </mesh>
       <PictureLight x={cx} y={rowY(4) - 0.07} width={3.2} />
-      <Plaque id="archive" text="The Archive" position={[cx, y - 0.05, CASE.front + 0.025]} width={0.9} />
+      <Plaque id="archive" text="The Archive" position={[cx, y - 0.05, CASE.front + 0.025]} width={1.0} />
     </group>
   )
 }
@@ -368,7 +368,7 @@ function RippleBoard() {
           <boxGeometry args={[0.05, 0.4, 0.2]} />
         </mesh>
       ))}
-      <Plaque id="ripple" text="The Ripple List" position={[cx, y - 0.05, CASE.front + 0.025]} width={0.9} />
+      <Plaque id="ripple" text="The Ripple List" position={[cx, y - 0.05, CASE.front + 0.025]} width={1.0} />
     </group>
   )
 }

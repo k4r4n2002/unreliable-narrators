@@ -16,6 +16,8 @@ import { getNight, lerp } from './daynight'
  */
 
 const Z = -0.4
+/** how far the whole chandelier is raised, so it clears the trophy shelf's label in the room view */
+const LIFT = 0.3
 const LOWER = 10
 const UPPER = 6
 
@@ -91,7 +93,7 @@ export function Chandelier() {
     crystals.push({ p: new THREE.Vector3(0, 4.96, 0), s: 0.04, long: true })
 
     const links: BoxItem[] = []
-    for (let y = 6.6, k = 0; y < 7.96; y += 0.055, k++) links.push({ p: [0, y, 0], s: [1, 1, 1], r: [0, k % 2 ? Math.PI / 2 : 0, 0] })
+    for (let y = 6.6, k = 0; y < 7.96 - LIFT; y += 0.055, k++) links.push({ p: [0, y, 0], s: [1, 1, 1], r: [0, k % 2 ? Math.PI / 2 : 0, 0] })
 
     return { column, arms: mergeGeometries(tubes), bobeches, candles, crown, crystals, links }
   }, [])
@@ -125,12 +127,12 @@ export function Chandelier() {
   })
 
   return (
-    <group position={[0, 0, Z]}>
+    <group position={[0, LIFT, Z]}>
       {/* ceiling rose */}
-      <mesh position={[0, 7.975, 0]} material={mat.ceiling()}>
+      <mesh position={[0, 7.975 - LIFT, 0]} material={mat.ceiling()}>
         <cylinderGeometry args={[0.45, 0.5, 0.05, 32]} />
       </mesh>
-      <mesh position={[0, 7.95, 0]} rotation-x={Math.PI / 2} material={mat.gold()}>
+      <mesh position={[0, 7.95 - LIFT, 0]} rotation-x={Math.PI / 2} material={mat.gold()}>
         <torusGeometry args={[0.34, 0.02, 6, 40]} />
       </mesh>
       <InstancedBoxes items={built.links} material={mat.gold()} geometry={linkGeo} />

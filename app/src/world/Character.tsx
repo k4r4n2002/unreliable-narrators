@@ -55,6 +55,8 @@ export function Characters() {
   const me = useStore((s) => s.me)
   const myIntent = useStore((s) => s.myIntent)
   const others = useStore((s) => s.others)
+  const phase = useStore((s) => s.phase)
+  if (phase === 'exterior') return null
   return (
     <>
       {me && myIntent && <Character who={me} intent={myIntent} isMe />}

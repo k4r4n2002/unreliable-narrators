@@ -10,7 +10,7 @@ export type TitleFont = 'garamondCaps' | 'garamond' | 'garamondItalic'
  * The lettering above the gate. Khushi, round 2: "Garamond… clean, classy basically. And even the
  * colours, they're off." So: Garamond, champagne gold, only the faintest crookedness.
  */
-const DEFAULT_TITLE_FONT: TitleFont = 'garamondCaps'
+const DEFAULT_TITLE_FONT: TitleFont = 'garamond'
 
 const GARAMOND = '"EB Garamond"'
 

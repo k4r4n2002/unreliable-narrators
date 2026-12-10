@@ -16,10 +16,13 @@ export type Overlay =
   | { kind: 'session' }
   | { kind: 'note'; station: StationId }
   | { kind: 'activity' }
+  | { kind: 'help' }
 
 interface Store {
   phase: Phase
   enterStartedAt: number
+  /** when you last walked back out to the door (0 = never), for the doors closing behind you */
+  leftAt: number
   me: Reader | null
   focus: StationId | null
   hovered: StationId | null
@@ -33,6 +36,8 @@ interface Store {
 
   enter: () => void
   finishEntering: () => void
+  /** Step back out to the entrance. You stay signed in; going back in seats you in your chair. */
+  leave: () => void
   setHovered: (id: StationId | null) => void
   setPan: (pan: number) => void
   open: (o: Overlay) => void
@@ -50,6 +55,7 @@ const hour = new Date().getHours()
 export const useStore = create<Store>((set, get) => ({
   phase: 'exterior',
   enterStartedAt: 0,
+  leftAt: 0,
   me: null,
   focus: null,
   hovered: null,
@@ -61,8 +67,14 @@ export const useStore = create<Store>((set, get) => ({
   night: hour >= 19 || hour < 6,
 
   enter: () => {
-    if (get().phase !== 'exterior') return
-    set({ phase: 'entering', enterStartedAt: performance.now() })
+    const { phase, me } = get()
+    if (phase !== 'exterior') return
+    // coming back in: you're already signed in, so you're back in your chair
+    set({ phase: 'entering', enterStartedAt: performance.now(), myIntent: me ? seatedIntent(me) : null })
+  },
+  leave: () => {
+    if (get().phase !== 'library') return
+    set({ phase: 'exterior', leftAt: performance.now(), focus: null, overlay: null, hovered: null, pan: 0 })
   },
   finishEntering: () => set({ phase: 'library', pan: 0 }),
   setHovered: (hovered) => set({ hovered }),

@@ -79,7 +79,7 @@ export function CameraDirector() {
     key: '',
     pos: new THREE.Vector3(),
     target: new THREE.Vector3(),
-    from: null as null | { pos: THREE.Vector3; target: THREE.Vector3; t0: number },
+    from: null as null | { pos: THREE.Vector3; target: THREE.Vector3; t0: number; dur: number },
     entry: null as null | { p: THREE.CatmullRomCurve3; t: THREE.CatmullRomCurve3 },
     sway: new THREE.Vector2(),
   })
@@ -90,7 +90,7 @@ export function CameraDirector() {
     if (import.meta.env.DEV) (window as any).__un = { camera, store: useStore, scene: state.scene, gl: state.gl }
     const aspect = size.width / Math.max(1, size.height)
     // a wider lens on tall phone screens, so both armchairs fit in the room shot
-    const wantFov = aspect < 0.8 ? 62 : 50
+    const wantFov = aspect < 0.8 ? 72 : 50
     if (camera.fov !== wantFov) {
       camera.fov = wantFov
       camera.updateProjectionMatrix()
@@ -146,12 +146,12 @@ export function CameraDirector() {
       S.init = true
       S.key = key
     } else if (key !== S.key) {
-      S.from = { pos: S.pos.clone(), target: S.target.clone(), t0: now }
+      S.from = { pos: S.pos.clone(), target: S.target.clone(), t0: now, dur: s.phase === 'exterior' ? 2000 : 1150 }
       S.key = key
     }
 
     if (S.from) {
-      const u = THREE.MathUtils.clamp((now - S.from.t0) / 1150, 0, 1)
+      const u = THREE.MathUtils.clamp((now - S.from.t0) / S.from.dur, 0, 1)
       const e = ease(u)
       S.pos.lerpVectors(S.from.pos, shot.pos, e)
       S.target.lerpVectors(S.from.target, shot.target, e)

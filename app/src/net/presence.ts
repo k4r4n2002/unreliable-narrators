@@ -26,26 +26,25 @@ function startFirebasePresence(): () => void {
   // agree on time with the server, so a character mid-walk is in the same place on both phones
   offs.push(onValue(ref(database, '.info/serverTimeOffset'), (s) => setClockOffset(Number(s.val()) || 0)))
 
-  const mine = () => {
-    const me = useStore.getState().me
-    return me && auth.currentUser?.email === emailFor(me) ? me : null
-  }
+  const signedInAs = (who: Reader) => auth.currentUser?.email === emailFor(who)
+  /** You're "in the library" when signed in, inside (not at the door) and the app is in front. */
   const publish = () => {
-    const me = mine()
-    if (!me || hidden) return
+    const { me, phase, myIntent } = useStore.getState()
+    if (!me || hidden || phase === 'exterior' || !signedInAs(me)) return
     const r = ref(database, `presence/${me}`)
     onDisconnect(r).remove().catch(() => {})
-    set(r, { intent: useStore.getState().myIntent, at: serverTimestamp() }).catch((e) => console.warn('[library] presence:', e.message))
+    set(r, { intent: myIntent, at: serverTimestamp() }).catch((e) => console.warn('[library] presence:', e.message))
   }
   const leave = () => {
-    const me = mine()
-    if (me) remove(ref(database, `presence/${me}`)).catch(() => {})
+    const me = useStore.getState().me
+    if (me && signedInAs(me)) remove(ref(database, `presence/${me}`)).catch(() => {})
   }
 
   offs.push(onValue(ref(database, '.info/connected'), (s) => s.val() === true && publish()))
   offs.push(
     useStore.subscribe((s, p) => {
-      if (s.myIntent !== p.myIntent || s.me !== p.me) publish()
+      if (s.phase === 'exterior' && p.phase !== 'exterior') leave() // walked back out to the door
+      else if (s.myIntent !== p.myIntent || s.me !== p.me || s.phase !== p.phase) publish()
     }),
   )
   offs.push(
@@ -97,8 +96,8 @@ function startLocalPresence(): () => void {
   const ch = new BroadcastChannel('un.presence.v1')
 
   const post = () => {
-    const { me, myIntent } = useStore.getState()
-    if (me) ch.postMessage({ type: 'state', who: me, intent: myIntent } satisfies Msg)
+    const { me, myIntent, phase } = useStore.getState()
+    if (me && phase !== 'exterior') ch.postMessage({ type: 'state', who: me, intent: myIntent } satisfies Msg)
   }
 
   ch.onmessage = (e: MessageEvent<Msg>) => {
@@ -110,7 +109,8 @@ function startLocalPresence(): () => void {
   }
 
   const unsub = useStore.subscribe((s, p) => {
-    if (s.myIntent !== p.myIntent || s.me !== p.me) post()
+    if (s.phase === 'exterior' && p.phase !== 'exterior' && s.me) ch.postMessage({ type: 'leave', who: s.me } satisfies Msg)
+    else if (s.myIntent !== p.myIntent || s.me !== p.me || s.phase !== p.phase) post()
   })
 
   const beat = window.setInterval(() => {

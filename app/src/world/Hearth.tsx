@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { MANTEL_Y } from './layout'
 import { mat } from './materials'
 import { flameMaterial, glowTex } from './shaders'
-import { tileTex, tiled } from './textures'
+import { tileTex, tiled, plasterTex } from './textures'
 import { HitBox, Plaque } from './interact'
 import { InstancedBoxes, type BoxItem } from './Instanced'
 
@@ -27,21 +27,37 @@ export function Hearth() {
 }
 
 function ChimneyBreast() {
-  const m = mat.wall()
+  // one piece, cut around the fire opening, so the plaster runs on without a seam
+  const geo = useMemo(() => {
+    const s = new THREE.Shape()
+    s.moveTo(-2.25, 0)
+    s.lineTo(-0.78, 0)
+    s.lineTo(-0.78, 0.98)
+    s.lineTo(0.78, 0.98)
+    s.lineTo(0.78, 0)
+    s.lineTo(2.25, 0)
+    s.lineTo(2.25, 8)
+    s.lineTo(-2.25, 8)
+    s.lineTo(-2.25, 0)
+    return new THREE.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: false })
+  }, [])
+  const plaster = useMemo(
+    () => new THREE.MeshStandardMaterial({ map: tiled(plasterTex('#d9c6a3', 41), 0.3, 0.3), roughness: 0.95 }),
+    [],
+  )
   return (
     <group>
-      <mesh position={[0, 4.86, -4.75]} material={m}>
-        <boxGeometry args={[4.5, 6.28, 0.5]} />
-      </mesh>
-      <mesh position={[-1.53, 0.86, -4.75]} material={m}>
-        <boxGeometry args={[1.44, 1.72, 0.5]} />
-      </mesh>
-      <mesh position={[1.53, 0.86, -4.75]} material={m}>
-        <boxGeometry args={[1.44, 1.72, 0.5]} />
-      </mesh>
-      <mesh position={[0, 1.35, -4.75]} material={m}>
-        <boxGeometry args={[1.62, 0.74, 0.5]} />
-      </mesh>
+      <mesh geometry={geo} position={[0, 0, -5]} material={plaster} />
+      {[-2.16, 2.16].map((x) => (
+        <group key={x}>
+          <mesh position={[x, 4.75, -4.46]} material={mat.walnutV()}>
+            <boxGeometry args={[0.16, 6.1, 0.08]} />
+          </mesh>
+          <mesh position={[x, 1.78, -4.44]} material={mat.walnutV()}>
+            <boxGeometry args={[0.22, 0.12, 0.11]} />
+          </mesh>
+        </group>
+      ))}
       {/* a wooden cornice and skirting on the chimney breast */}
       <mesh position={[0, 7.86, -4.47]} material={mat.walnutV()}>
         <boxGeometry args={[4.6, 0.22, 0.12]} />
@@ -345,7 +361,7 @@ function TrophyShelf() {
           <planeGeometry args={[0.34, 0.24]} />
         </mesh>
       </group>
-      <Plaque id="trophies" text="The Unreliables" position={[0, y - 0.04, -4.155]} width={0.8} />
+      <Plaque id="trophies" text="The Unreliables" position={[0, y - 0.13, -4.42]} width={0.8} />
     </group>
   )
 }

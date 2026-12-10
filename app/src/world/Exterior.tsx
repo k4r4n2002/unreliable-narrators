@@ -43,7 +43,12 @@ function archPath(cx: number, y0: number, hw: number, spring: number) {
 export function doorProgress() {
   const s = useStore.getState()
   if (s.phase === 'library') return 1
-  if (s.phase !== 'entering') return 0
+  if (s.phase === 'exterior') {
+    if (!s.leftAt) return 0
+    // walking out: the doors stay open while the camera passes, then swing shut behind you
+    const t = THREE.MathUtils.clamp((performance.now() - s.leftAt - 1300) / 2400, 0, 1)
+    return 1 - t * t * (3 - 2 * t)
+  }
   const t = Math.min(1, (performance.now() - s.enterStartedAt) / 2800)
   return t * t * (3 - 2 * t)
 }
@@ -54,7 +59,7 @@ export function doorProgress() {
  */
 export function exteriorLight() {
   const s = useStore.getState()
-  if (s.phase === 'exterior') return 1
+  if (s.phase === 'exterior') return s.leftAt ? THREE.MathUtils.smoothstep(performance.now() - s.leftAt, 200, 1400) : 1
   if (s.phase === 'library') return 0
   const u = (performance.now() - s.enterStartedAt - 500) / 6200
   return 1 - THREE.MathUtils.smoothstep(u, 0.45, 0.8)
@@ -124,12 +129,12 @@ function ExteriorLights() {
   useFrame(() => {
     const k = exteriorLight()
     const n = getNight()
-    hemi.current.intensity = lerp(1.25, 0.6, n) * k
+    hemi.current.intensity = lerp(1.65, 0.6, n) * k
     hemi.current.color.lerpColors(SKY.day, SKY.night, n)
     hemi.current.groundColor.lerpColors(GROUND.day, GROUND.night, n)
-    moon.current.intensity = lerp(2.6, 1.1, n) * k
+    moon.current.intensity = lerp(3.3, 1.1, n) * k
     moon.current.color.lerpColors(SUN.day, SUN.night, n)
-    fill.current.intensity = lerp(6, 22, n) * k
+    fill.current.intensity = lerp(12, 22, n) * k
     // windows, the oculus and lantern glass glow at night, and sit quietly by day
     mat.glassWarm().emissiveIntensity = lerp(0.35, 1.5, n)
   })
@@ -266,7 +271,7 @@ function TitlePlaque({ material }: { material: THREE.Material }) {
     })
   }, [])
   useFrame(() => {
-    titleMat.emissiveIntensity = lerp(0.12, 0.3, getNight())
+    titleMat.emissiveIntensity = lerp(0.32, 0.3, getNight())
   })
   const dentils = useMemo<BoxItem[]>(() => {
     const out: BoxItem[] = []
@@ -455,7 +460,7 @@ function Door() {
 
   useFrame((_, dt) => {
     const p = doorProgress()
-    const ajar = 0.3 + hover.current * 0.06
+    const ajar = 0.22 + hover.current * 0.06
     left.current.rotation.y = p * 1.5
     right.current.rotation.y = -(ajar + p * (1.5 - ajar))
     const k = exteriorLight()
@@ -557,8 +562,9 @@ function DoorLeaf({ groupRef, mirror }: { groupRef: React.RefObject<THREE.Group>
     for (let y = 0.35; y < 6.4; y += 0.36) iron.push({ p: [0.13, y, front + 0.02], s: [0.045, 0.045, 0.03], r: [0, 0, Math.PI / 4] })
     // carved centre stile with beads, on the left leaf only
     if (!mirror) {
-      panels.push({ p: [W - 0.04, 3.45, front + 0.03], s: [0.15, 6.8, 0.06] })
-      for (let y = 0.25; y < 6.8; y += 0.24) panels.push({ p: [W - 0.04, y, front + 0.07], s: [0.08, 0.1, 0.04], r: [0, 0, Math.PI / 4] })
+      // kept inside the leaf's edge so nothing pokes out into the lit gap
+      panels.push({ p: [W - 0.09, 3.45, front + 0.03], s: [0.15, 6.8, 0.06] })
+      for (let y = 0.25; y < 6.8; y += 0.24) panels.push({ p: [W - 0.09, y, front + 0.07], s: [0.07, 0.07, 0.04], r: [0, 0, Math.PI / 4] })
     }
     return { leaf, panels, iron }
   }, [W, mirror])
@@ -578,7 +584,7 @@ function DoorLeaf({ groupRef, mirror }: { groupRef: React.RefObject<THREE.Group>
         <mesh geometry={built.leaf} material={wood} castShadow />
         <InstancedBoxes items={built.panels} material={carved} castShadow />
         <InstancedBoxes items={built.iron} material={mat.iron()} />
-        <group position={[W - 0.42, 3.35, 0.1]}>
+        <group position={[W - 0.6, 3.35, 0.1]}>
           <mesh scale={[1, 1, 0.5]} material={mat.brass()}>
             <sphereGeometry args={[0.1, 16, 12]} />
           </mesh>

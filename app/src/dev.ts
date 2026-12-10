@@ -34,6 +34,7 @@ export function applyDevParams() {
     if (kind === 'currentRead' && (arg === 'khushi' || arg === 'karan')) s.open({ kind, owner: arg })
     else if (kind === 'session') s.open({ kind })
     else if (kind === 'activity') s.open({ kind })
+    else if (kind === 'help') s.open({ kind })
     else if (kind === 'note' && arg in STATIONS) s.open({ kind, station: arg as StationId })
     else if (kind === 'pin' && (arg === 'khushi' || arg === 'karan')) s.open({ kind, who: arg })
   }

@@ -107,7 +107,7 @@ button {
 }
 .wander-hint {
   font-size: 16px;
-  animation: fadeUp 1s 0.6s forwards, fadeOut 1s 7s forwards;
+  animation: fadeUp 1s 0.6s forwards, fadeOut 1s 10s forwards;
 }
 .hud-btn {
   pointer-events: auto;
@@ -138,6 +138,32 @@ button {
   top: max(16px, env(safe-area-inset-top));
   left: 16px;
   animation: fadeIn 0.4s both;
+}
+.hud-btn.entrance svg {
+  display: block;
+}
+.sp-keys {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  margin-top: 3px;
+  opacity: 0.7;
+}
+.help-card {
+  max-height: 86vh;
+  overflow-y: auto;
+}
+.help-list {
+  margin: 4px 0 18px;
+  padding-left: 1.1em;
+  line-height: 1.5;
+  font-size: 15.5px;
+}
+.help-list li {
+  margin-bottom: 7px;
+}
+.help-list b {
+  font-family: var(--serif);
+  font-weight: 600;
 }
 .top-right {
   position: absolute;
@@ -915,6 +941,20 @@ textarea.field {
   background: transparent;
   border-color: transparent;
   color: var(--ink-soft);
+}
+.lc-remember input {
+  accent-color: var(--wine);
+  width: 16px;
+  height: 16px;
+}
+.lc-keys button,
+.lc-head,
+.lc-dots {
+  font-variant-numeric: lining-nums;
+  font-feature-settings: 'lnum' 1;
+}
+.hover-plaque {
+  animation-duration: 0.25s;
 }
 .lc-remember {
   display: flex;

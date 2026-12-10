@@ -3,6 +3,17 @@ import { useStore, READERS, NAMES } from '../state/store'
 import { STATIONS } from '../world/stations'
 import { Nametags } from '../world/tags'
 
+const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+
+/** A little arched doorway, for the "back to the entrance" button. */
+const DoorIcon = () => (
+  <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden>
+    <path d="M3 21V9a7 7 0 0 1 14 0v12" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M1 21h18" stroke="currentColor" strokeWidth="1.8" />
+    <circle cx="12.6" cy="14" r="1.1" fill="currentColor" />
+  </svg>
+)
+
 export function Hud() {
   const phase = useStore((s) => s.phase)
   const me = useStore((s) => s.me)
@@ -11,6 +22,7 @@ export function Hud() {
   const toast = useStore((s) => s.toast)
   const others = useStore((s) => s.others)
   const night = useStore((s) => s.night)
+  const hovered = useStore((s) => s.hovered)
 
   useEffect(() => {
     if (!toast) return
@@ -19,6 +31,8 @@ export function Hud() {
   }, [toast])
 
   const st = focus ? STATIONS[focus] : null
+  // on a laptop, hovering a shelf names it (the brass labels are small from across the room)
+  const hv = hovered && !focus && !touch ? STATIONS[hovered] : null
   const inLibrary = phase === 'library' && !overlay
 
   return (
@@ -31,8 +45,13 @@ export function Hud() {
         </div>
       )}
       {inLibrary && focus && (
-        <button className="hud-btn back" aria-label="Back to the room" onClick={() => useStore.getState().focusStation(null)}>
+        <button className="hud-btn back" aria-label="Back to the room" title="Back to the room" onClick={() => useStore.getState().focusStation(null)}>
           ←
+        </button>
+      )}
+      {inLibrary && !focus && (
+        <button className="hud-btn back entrance" aria-label="Back to the entrance" title="Back to the entrance" onClick={() => useStore.getState().leave()}>
+          <DoorIcon />
         </button>
       )}
       <div className="top-right">
@@ -46,6 +65,11 @@ export function Hud() {
               </div>
             )
           })}
+        {!overlay && phase !== 'entering' && (
+          <button className="hud-btn small" onClick={() => useStore.getState().open({ kind: 'help' })} aria-label="How the library works" title="How the library works">
+            ?
+          </button>
+        )}
         {!overlay && (
           <button
             className="hud-btn small sky-toggle"
@@ -61,9 +85,20 @@ export function Hud() {
         <div className="station-plaque" key={st.id}>
           <div className="sp-title">{st.label}</div>
           {st.hint && <div className="sp-hint">{st.hint}</div>}
+          <div className="sp-keys">{touch ? '← to step back' : 'Esc to step back'}</div>
         </div>
       )}
-      {inLibrary && me && !focus && <div className="hint wander-hint">Tap a shelf to wander over</div>}
+      {inLibrary && hv && (
+        <div className="station-plaque hover-plaque" key={`hover-${hv.id}`}>
+          <div className="sp-title">{hv.label}</div>
+          <div className="sp-hint">{me ? 'Click to walk over' : hv.id.startsWith('chair-') ? 'Click to sit down' : 'Take a seat first'}</div>
+        </div>
+      )}
+      {inLibrary && me && !focus && !hv && (
+        <div className="hint wander-hint">
+          Tap a shelf to wander over{touch ? ' · swipe to look around' : ' · Esc for the entrance'}
+        </div>
+      )}
       {toast && (
         <div className="toast" key={toast.at}>
           {toast.text}

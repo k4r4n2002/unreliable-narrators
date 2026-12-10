@@ -42,6 +42,15 @@ export function PinPad({ who }: { who: Reader }) {
   const sitDown = () => {
     useStore.getState().login(who)
     useStore.getState().say(`Welcome back, ${NAMES[who]}.`)
+    // the first time on this device, show how the library works
+    try {
+      if (!localStorage.getItem('un.helpSeen')) {
+        localStorage.setItem('un.helpSeen', '1')
+        setTimeout(() => useStore.getState().open({ kind: 'help' }), 900)
+      }
+    } catch {
+      /* private mode */
+    }
   }
 
   const rememberLocal = (hash: string) => {

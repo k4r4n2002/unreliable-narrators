@@ -1,0 +1,38 @@
+// Controls: Esc steps back one level (book → shelf → room → door), the entrance button,
+// coming back in seats you in your chair, and the ? help card. Runs without the 3D room.
+import { chromium } from 'playwright'
+const base = process.env.BASE || 'http://localhost:5173/'
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 1200, height: 800 } })
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+const out = []
+const check = (name, ok, detail) => out.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  (${detail})`}`)
+const st = () => page.evaluate(() => { const s = window.__store.getState(); return { phase: s.phase, focus: s.focus, overlay: s.overlay?.kind, end: s.myIntent?.end?.anim } })
+await page.goto(base + '?no3d&me=khushi&focus=currentlyReading&settled&open=currentRead:khushi')
+await page.waitForFunction(() => !!window.__store, null, { polling: 500, timeout: 60000 })
+await page.waitForTimeout(1500)
+let s = await st()
+check('starts with a book open at a shelf', s.overlay === 'currentRead' && s.focus === 'currentlyReading', JSON.stringify(s))
+await page.keyboard.press('Escape'); await page.waitForTimeout(300); s = await st()
+check('Esc closes the book, back at the shelf', !s.overlay && s.focus === 'currentlyReading', JSON.stringify(s))
+check('the shelf label shows "Esc to step back"', (await page.locator('.sp-keys').textContent()) === 'Esc to step back', await page.locator('.sp-keys').textContent().catch(() => 'missing'))
+await page.keyboard.press('Escape'); await page.waitForTimeout(300); s = await st()
+check('Esc again steps back to the room', !s.focus && s.phase === 'library', JSON.stringify(s))
+check('the entrance button is there in the room', await page.locator('button[aria-label="Back to the entrance"]').isVisible(), 'not visible')
+check('the room hint mentions Esc', ((await page.locator('.wander-hint').textContent()) ?? '').includes('Esc for the entrance'), await page.locator('.wander-hint').textContent().catch(() => 'missing'))
+await page.keyboard.press('Escape'); await page.waitForTimeout(300); s = await st()
+check('Esc again walks back out to the door', s.phase === 'exterior', JSON.stringify(s))
+check('the door hint is back', await page.locator('.enter-hint').count() === 1, 'missing')
+await page.evaluate(() => window.__store.getState().enter()); await page.waitForTimeout(300); s = await st()
+check('going back in puts you straight back in your chair', s.phase === 'entering' && s.end === 'sit', JSON.stringify(s))
+await page.evaluate(() => window.__store.getState().finishEntering())
+await page.locator('button[aria-label="Back to the entrance"]').click(); await page.waitForTimeout(300); s = await st()
+check('the entrance button walks you out', s.phase === 'exterior', JSON.stringify(s))
+await page.locator('button[aria-label="How the library works"]').click(); await page.waitForTimeout(400)
+check('? opens the help card', (await page.locator('.help-card h2').textContent()) === 'How the library works', 'no card')
+await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+check('Esc closes the help card', (await page.locator('.help-card').count()) === 0, 'still open')
+console.log(out.join('\n'))
+console.log(errors.length ? errors.join('\n') : 'no errors')
+await browser.close()
