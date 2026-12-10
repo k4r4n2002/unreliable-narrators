@@ -1,18 +1,98 @@
-import { useStore, type Reader } from '../state/store'
+import { ref, onValue, set, remove, onDisconnect, serverTimestamp } from 'firebase/database'
+import { onAuthStateChanged } from 'firebase/auth'
+import { useStore, READERS, type Reader } from '../state/store'
 import type { Intent } from '../world/nav'
+import { usingFirebase, fb, emailFor, isMemberEmail } from '../data/firebase'
+import { setClockOffset } from '../data/clock'
 
 /**
- * Live presence: who is in the library and where their character is walking.
- * Local version uses a BroadcastChannel (works between tabs on one computer). The Firebase version
- * will write the same messages to presence/{who} with an onDisconnect cleanup.
+ * Live presence: who is in the library and where their character is walking. Only intents are
+ * shared (a path, when it started, how it ends), never per-frame positions.
+ *  - Firebase: presence/{who}, removed automatically when that phone disconnects or is put away.
+ *  - Local: a BroadcastChannel between tabs on one computer.
  */
+export function startPresence(): () => void {
+  return usingFirebase ? startFirebasePresence() : startLocalPresence()
+}
+
+// ---------------------------------------------------------------------------
+
+function startFirebasePresence(): () => void {
+  const { database, auth } = fb()
+  const offs: (() => void)[] = []
+  let watching: (() => void) | null = null
+  let hidden = document.visibilityState === 'hidden'
+
+  // agree on time with the server, so a character mid-walk is in the same place on both phones
+  offs.push(onValue(ref(database, '.info/serverTimeOffset'), (s) => setClockOffset(Number(s.val()) || 0)))
+
+  const mine = () => {
+    const me = useStore.getState().me
+    return me && auth.currentUser?.email === emailFor(me) ? me : null
+  }
+  const publish = () => {
+    const me = mine()
+    if (!me || hidden) return
+    const r = ref(database, `presence/${me}`)
+    onDisconnect(r).remove().catch(() => {})
+    set(r, { intent: useStore.getState().myIntent, at: serverTimestamp() }).catch((e) => console.warn('[library] presence:', e.message))
+  }
+  const leave = () => {
+    const me = mine()
+    if (me) remove(ref(database, `presence/${me}`)).catch(() => {})
+  }
+
+  offs.push(onValue(ref(database, '.info/connected'), (s) => s.val() === true && publish()))
+  offs.push(
+    useStore.subscribe((s, p) => {
+      if (s.myIntent !== p.myIntent || s.me !== p.me) publish()
+    }),
+  )
+  offs.push(
+    onAuthStateChanged(auth, (user) => {
+      watching?.()
+      watching = null
+      if (!user || !isMemberEmail(user.email)) return
+      publish()
+      watching = onValue(ref(database, 'presence'), (snap) => {
+        const all = (snap.val() ?? {}) as Partial<Record<Reader, { intent?: Intent | null }>>
+        const s = useStore.getState()
+        for (const who of READERS) {
+          if (who === s.me) continue
+          const e = all[who]
+          if (e) s.setOther(who, e.intent ?? null)
+          else if (s.others[who]) s.dropOther(who)
+        }
+      })
+    }),
+  )
+
+  // putting the phone away or switching apps counts as stepping out of the library
+  const onVis = () => {
+    hidden = document.visibilityState === 'hidden'
+    if (hidden) leave()
+    else publish()
+  }
+  document.addEventListener('visibilitychange', onVis)
+  window.addEventListener('pagehide', leave)
+
+  return () => {
+    leave()
+    offs.forEach((off) => off())
+    watching?.()
+    document.removeEventListener('visibilitychange', onVis)
+    window.removeEventListener('pagehide', leave)
+  }
+}
+
+// ---------------------------------------------------------------------------
 
 type Msg =
   | { type: 'state'; who: Reader; intent: Intent | null }
   | { type: 'leave'; who: Reader }
   | { type: 'hello' }
 
-export function startPresence(): () => void {
+function startLocalPresence(): () => void {
   if (!('BroadcastChannel' in window)) return () => {}
   const ch = new BroadcastChannel('un.presence.v1')
 

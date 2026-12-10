@@ -1,5 +1,6 @@
 import { useStore, type Reader } from './state/store'
 import { STATIONS, type StationId } from './world/stations'
+import { db } from './data/db'
 
 /**
  * Local-development shortcuts (ignored in production builds):
@@ -11,6 +12,9 @@ import { STATIONS, type StationId } from './world/stations'
  */
 export function applyDevParams() {
   if (!import.meta.env.DEV) return
+  ;(window as any).__db = db
+  ;(window as any).__store = useStore
+  ;(window as any).__firebaseCheck = () => import('./data/firebaseCheck').then((m) => m.firebaseCheck())
   const q = new URLSearchParams(location.search)
   if (q.has('skip') || q.has('me') || q.has('focus') || q.has('open')) useStore.setState({ phase: 'library' })
   const me = q.get('me')

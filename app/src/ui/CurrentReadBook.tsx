@@ -130,14 +130,16 @@ function PairingPage({ me, mine, path, read, title, owner }: Ctx) {
   )
 }
 
-function PhotoPage({ me, mine, path, read, title, owner }: Ctx) {
+function PhotoPage({ me, mine, path, read, title, owner, month }: Ctx) {
   const file = useRef<HTMLInputElement>(null)
+  const stored = useDb<string>(paths.photo(month, owner))
+  const src = stored ?? read.photo?.src
   const [busy, setBusy] = useState(false)
   const onFile = async (f: File) => {
     setBusy(true)
     try {
-      const src = await shrinkPhoto(f)
-      db.update(path, { 'photo/src': src })
+      const shrunk = await shrinkPhoto(f)
+      db.set(paths.photo(month, owner), shrunk)
       logActivity(me, 'photo', `posted a shelf photo${title ? ` of ${title}` : ''}`)
     } catch (e) {
       console.warn(e)
@@ -150,8 +152,8 @@ function PhotoPage({ me, mine, path, read, title, owner }: Ctx) {
     <div className="pg">
       <h2>Shelf Photo</h2>
       <div className="polaroid">
-        {read.photo?.src ? (
-          <img src={read.photo.src} alt={`${NAMES[owner]}'s shelf photo`} />
+        {src ? (
+          <img src={src} alt={`${NAMES[owner]}'s shelf photo`} />
         ) : (
           <div className="ph-empty">{mine ? 'No photo yet' : 'Nothing pinned yet'}</div>
         )}
@@ -160,7 +162,7 @@ function PhotoPage({ me, mine, path, read, title, owner }: Ctx) {
       {mine && (
         <div className="center" data-noswipe>
           <button className="ink-btn" onClick={() => file.current?.click()} disabled={busy}>
-            {busy ? 'Developing…' : read.photo?.src ? 'Replace the photo' : 'Add a shelf photo'}
+            {busy ? 'Developing…' : src ? 'Replace the photo' : 'Add a shelf photo'}
           </button>
           <input
             ref={file}

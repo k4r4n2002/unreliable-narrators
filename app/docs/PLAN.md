@@ -11,8 +11,8 @@
 | Door | Her Slack note wins on scale (huge, palace-like, ivy, columns); the prompt's details stay (ajar, amber light, crooked gold letters) |
 | Opening the box | Both online at once, both holding their side |
 | Opening the session | A candle on the journal that either person lights on meeting day; it unseals the emoji reviews |
-| Backend | Firebase (Realtime Database + Auth + Hosting). Until it's connected, data lives in the browser and two tabs on one computer can see each other |
-| Photos | Shrunk in the browser and stored with the data (no card on file needed) |
+| Backend | Firebase Realtime Database + Auth (setup in `FIREBASE.md`), switched on by env vars; without them the app keeps data in the browser. Hosting on Render |
+| Photos | Shrunk in the browser and stored in the database under `photos/`, fetched only when shown (no card on file needed) |
 
 ## Stack
 
@@ -64,4 +64,5 @@ Checking visually: `npm run shot -- "name|me=khushi|phone|7000"` saves a headles
 | The painting | `public/art/bookworm.jpg` |
 | Painted textures (stone, wood, rug, gold title) | `src/world/textures.ts` |
 | Book pages | `src/ui/*.tsx` |
-| Data (swap for Firebase here) | `src/data/db.ts`, `src/net/presence.ts` |
+| Data: browser or Firebase | `src/data/db.ts`, `src/data/firebase.ts`, `src/data/auth.ts`, `src/net/presence.ts` |
+| Database security rules | `firebase/database.rules.json` |

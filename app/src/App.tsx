@@ -9,6 +9,9 @@ import { fontsReady } from './world/fonts'
 import { useStore, input } from './state/store'
 import { applyDevParams } from './dev'
 
+/** Dev only: ?no3d skips the 3D room (for fast tests of data, sign-in and presence). */
+const no3d = import.meta.env.DEV && new URLSearchParams(location.search).has('no3d')
+
 export default function App() {
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -22,7 +25,7 @@ export default function App() {
     <div className="app">
       {ready ? (
         <>
-          <Stage />
+          {!no3d && <Stage />}
           <Hud />
           <Overlays />
         </>

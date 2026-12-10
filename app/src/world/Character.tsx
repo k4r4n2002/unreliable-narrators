@@ -5,6 +5,7 @@ import { type Intent, evalIntent, lerpAngle } from './nav'
 import { useStore, type Reader } from '../state/store'
 import { blobTex } from './textures'
 import { tagAnchors } from './tags'
+import { now } from '../data/clock'
 import { lanternAnchors, lanternLevel } from './lanterns'
 
 /**
@@ -120,7 +121,7 @@ export function Character({ who, intent }: { who: Reader; intent: Intent; isMe: 
   const shoulderX = look.dress ? 0.16 : 0.19
 
   useFrame((state, dt) => {
-    const p = evalIntent(intentRef.current, Date.now())
+    const p = evalIntent(intentRef.current, now())
     const j = J.current
     const t = state.clock.elapsedTime
     root.current.position.set(p.x, p.y, p.z)

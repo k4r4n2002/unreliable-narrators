@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "members": {
+      ".read": true,
+      "$who": {
+        ".write": "auth != null && auth.token.email == $who + '@members.unreliable-narrators.club'",
+        ".validate": "($who == 'khushi' || $who == 'karan') && newData.isBoolean()"
+      }
+    },
+    "months": {
+      ".read": "auth != null && (auth.token.email == 'khushi@members.unreliable-narrators.club' || auth.token.email == 'karan@members.unreliable-narrators.club')",
+      "$month": {
+        "reads": {
+          "$who": {
+            ".write": "auth != null && auth.token.email == $who + '@members.unreliable-narrators.club'"
+          }
+        },
+        "$part": {
+          ".write": "auth != null && (auth.token.email == 'khushi@members.unreliable-narrators.club' || auth.token.email == 'karan@members.unreliable-narrators.club')"
+        }
+      }
+    },
+    "photos": {
+      ".read": "auth != null && (auth.token.email == 'khushi@members.unreliable-narrators.club' || auth.token.email == 'karan@members.unreliable-narrators.club')",
+      "$month": {
+        "$who": {
+          ".write": "auth != null && auth.token.email == $who + '@members.unreliable-narrators.club'"
+        }
+      }
+    },
+    "activity": {
+      ".read": "auth != null && (auth.token.email == 'khushi@members.unreliable-narrators.club' || auth.token.email == 'karan@members.unreliable-narrators.club')",
+      ".write": "auth != null && (auth.token.email == 'khushi@members.unreliable-narrators.club' || auth.token.email == 'karan@members.unreliable-narrators.club')"
+    },
+    "seen": {
+      ".read": "auth != null && (auth.token.email == 'khushi@members.unreliable-narrators.club' || auth.token.email == 'karan@members.unreliable-narrators.club')",
+      "$who": {
+        ".write": "auth != null && auth.token.email == $who + '@members.unreliable-narrators.club'"
+      }
+    },
+    "presence": {
+      ".read": "auth != null && (auth.token.email == 'khushi@members.unreliable-narrators.club' || auth.token.email == 'karan@members.unreliable-narrators.club')",
+      "$who": {
+        ".write": "auth != null && auth.token.email == $who + '@members.unreliable-narrators.club'"
+      }
+    }
+  }
+}

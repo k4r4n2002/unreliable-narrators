@@ -2,6 +2,7 @@ import { useStore } from '../state/store'
 import { db } from '../data/db'
 import { useDb, paths, monthKey, monthLabel, logActivity, type SessionState } from '../data/club'
 import { Book, Cover } from './Book'
+import { now } from '../data/clock'
 
 /** The month's journal. For now: the session candle. The session flow is the next milestone. */
 export function SessionBook() {
@@ -11,7 +12,7 @@ export function SessionBook() {
   const lit = !!session?.open
 
   const light = () => {
-    db.set(paths.session(month), { open: true, openedBy: me, openedAt: Date.now() })
+    db.set(paths.session(month), { open: true, openedBy: me, openedAt: now() })
     logActivity(me, 'session', `lit the candle. The ${monthLabel(month)} session is open`)
   }
   const snuff = () => db.update(paths.session(month), { open: false })

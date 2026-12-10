@@ -1,39 +1,26 @@
 /**
- * A tiny path-based database ("months/2026-12/reads/khushi").
- *
- * This local version keeps everything in the browser and syncs between tabs, so both readers can
- * be tested on one computer. The Firebase Realtime Database version will implement the same five
- * methods, so nothing else in the app has to change when it's switched on.
+ * A tiny path-based database ("months/2026-12/reads/khushi") with two backends:
+ *  - Firebase Realtime Database, when the Firebase environment variables are set (see env.example)
+ *  - this browser's storage otherwise (syncs between tabs on one computer, handy for testing)
+ * Both implement the same five methods, so nothing else in the app cares which one is running.
  */
+import { getAt, setAt, clone } from './tree'
+import { usingFirebase, FirebaseDb } from './firebase'
 
-type Listener = (value: unknown) => void
+export type Listener = (value: unknown) => void
+
+export interface Db {
+  get<T = any>(path: string): T | null
+  set(path: string, value: unknown): void
+  /** Multi-path update: keys may themselves contain '/' ("pairing/text"). */
+  update(path: string, patch: Record<string, unknown>): void
+  push(path: string, value: unknown): string
+  subscribe(path: string, cb: Listener): () => void
+}
+
 const KEY = 'un.db.v1'
 
-function getAt(tree: any, path: string) {
-  if (!path) return tree
-  let cur = tree
-  for (const k of path.split('/')) {
-    if (cur == null || typeof cur !== 'object') return null
-    cur = cur[k]
-  }
-  return cur ?? null
-}
-
-function setAt(tree: any, path: string, value: unknown) {
-  const ks = path.split('/')
-  let cur = tree
-  for (let i = 0; i < ks.length - 1; i++) {
-    if (typeof cur[ks[i]] !== 'object' || cur[ks[i]] === null) cur[ks[i]] = {}
-    cur = cur[ks[i]]
-  }
-  const last = ks[ks.length - 1]
-  if (value === null || value === undefined) delete cur[last]
-  else cur[last] = value
-}
-
-const clone = <T>(v: T): T => (v == null ? v : structuredClone(v))
-
-class LocalDb {
+class LocalDb implements Db {
   private tree: any
   private listeners = new Map<string, Set<Listener>>()
 
@@ -80,7 +67,6 @@ class LocalDb {
     this.persist()
   }
 
-  /** Multi-path update: keys may themselves contain '/' ("pairing/text"). */
   update(path: string, patch: Record<string, unknown>) {
     for (const [k, v] of Object.entries(patch)) setAt(this.tree, path ? `${path}/${k}` : k, clone(v))
     this.persist()
@@ -103,4 +89,4 @@ class LocalDb {
   }
 }
 
-export const db = new LocalDb()
+export const db: Db = usingFirebase ? new FirebaseDb() : new LocalDb()

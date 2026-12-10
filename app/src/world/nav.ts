@@ -1,4 +1,5 @@
 import { CHAIRS, TABLE, LAMP, CATALOGUE } from './layout'
+import { now } from '../data/clock'
 
 export type Anim = 'idle' | 'walk' | 'sit' | 'read' | 'lookUp' | 'wave' | 'browse'
 export interface Pose { x: number; y: number; z: number; rotY: number; anim: Anim }
@@ -26,7 +27,7 @@ export function seatApproach(who: Who): [number, number] {
 }
 
 export function seatedIntent(who: Who): Intent {
-  return { path: [seatApproach(who)], startedAt: Date.now() - 10_000, speed: SPEED, end: seatPose(who) }
+  return { path: [seatApproach(who)], startedAt: now() - 10_000, speed: SPEED, end: seatPose(who) }
 }
 
 export function planIntent(from: Pose | null, target: Spot | 'sit', who: Who, now: number): Intent {

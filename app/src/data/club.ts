@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db } from './db'
+import { now } from './clock'
 import type { Reader } from '../state/store'
 
 export type PairingKind = 'snack' | 'fragrance' | 'season'
@@ -33,6 +34,11 @@ export const paths = {
   session: (month: string) => `months/${month}/session`,
   activity: 'activity',
   seen: (who: Reader) => `seen/${who}`,
+  /** photos live apart from the rest so they're only downloaded when a page shows them */
+  photo: (month: string, who: Reader) => `photos/${month}/${who}`,
+  /** public flag: has this reader chosen a PIN yet (Firebase) */
+  member: (who: Reader) => `members/${who}`,
+  /** browser-only mode keeps a hash of the PIN here */
   auth: (who: Reader) => `auth/${who}`,
 }
 
@@ -71,10 +77,10 @@ export function useDb<T>(path: string | null): T | null {
 /** Adds to the activity feed. Repeats of the same thing within ten minutes refresh one entry. */
 export function logActivity(who: Reader, kind: string, text: string) {
   const all = db.get<Record<string, Activity>>(paths.activity) || {}
-  const now = Date.now()
-  const recent = Object.entries(all).find(([, a]) => a.who === who && a.kind === kind && now - a.at < 10 * 60_000)
-  if (recent) db.update(`${paths.activity}/${recent[0]}`, { at: now, text })
-  else db.push(paths.activity, { who, kind, text, at: now } satisfies Activity)
+  const at = now()
+  const recent = Object.entries(all).find(([, a]) => a.who === who && a.kind === kind && at - a.at < 10 * 60_000)
+  if (recent) db.update(`${paths.activity}/${recent[0]}`, { at, text })
+  else db.push(paths.activity, { who, kind, text, at } satisfies Activity)
 }
 
 /** Not real security — a PIN gate for two people. Real accounts come with Firebase. */
@@ -88,7 +94,7 @@ export function hashPin(pin: string) {
 }
 
 export function timeAgo(at: number) {
-  const s = Math.max(1, Math.round((Date.now() - at) / 1000))
+  const s = Math.max(1, Math.round((now() - at) / 1000))
   if (s < 60) return 'just now'
   const m = Math.round(s / 60)
   if (m < 60) return `${m} min ago`

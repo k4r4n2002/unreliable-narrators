@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { type Intent, planIntent, seatedIntent, evalIntent } from '../world/nav'
 import { STATIONS, type StationId } from '../world/stations'
+import { now as clockNow } from '../data/clock'
 
 export type Reader = 'khushi' | 'karan'
 export const READERS: Reader[] = ['khushi', 'karan']
@@ -78,7 +79,7 @@ export const useStore = create<Store>((set, get) => ({
       const st = STATIONS[id]
       const isOtherChair = id.startsWith('chair-') && id !== `chair-${me}`
       if (!isOtherChair) {
-        const now = Date.now()
+        const now = clockNow()
         const from = myIntent ? evalIntent(myIntent, now) : null
         const intent = planIntent(from, st.id === `chair-${me}` ? 'sit' : st.spot, me, now)
         set({ myIntent: intent })

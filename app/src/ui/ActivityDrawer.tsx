@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useStore, NAMES } from '../state/store'
 import { db } from '../data/db'
 import { useDb, paths, timeAgo, type Activity } from '../data/club'
+import { now } from '../data/clock'
 
 /** The card catalogue drawer that slides out when you tap the reading lamp. */
 export function ActivityDrawer() {
@@ -13,7 +14,7 @@ export function ActivityDrawer() {
   const close = () => useStore.getState().close()
 
   useEffect(() => {
-    db.set(paths.seen(me), Date.now())
+    db.set(paths.seen(me), now())
   }, [me])
 
   return (
